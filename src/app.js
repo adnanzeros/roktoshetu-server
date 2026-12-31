@@ -1,0 +1,21 @@
+import express from "express";
+import cors from "cors";
+import { env } from "./config/env.js";
+import users from "./modules/user/user.routes.js";
+import requests from "./modules/request/request.routes.js";
+import funding from "./modules/funding/funding.routes.js";
+import chat from "./modules/chat/chat.routes.js";
+import contact from "./modules/contact/contact.routes.js";
+import { homePage } from "./utils/home.js";
+const app = express();
+app.set("trust proxy", 1);
+app.use(cors({ origin: env.CLIENT_URL }), express.json({ limit: "20kb" }));
+app.get("/", (req, res) => res.send(homePage));
+Object.entries({ users, requests, funding, chat, contact }).forEach(([path, router]) => app.use(`/${path}`, router));
+app.use((req, res) => res.status(404).json({ message: "Route not found" }));
+app.use((err, req, res, next) => {
+  const status = err.status || err.statusCode || 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ message: status === 500 ? "Server error" : err.message });
+});
+export default app;
