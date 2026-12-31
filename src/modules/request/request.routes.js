@@ -1,0 +1,14 @@
+import { Router } from "express";
+import { auth, allow } from "../../middleware/auth.js";
+import * as c from "./request.controller.js";
+const r = Router();
+r.get("/pending", c.pending);
+r.get("/mine", auth, c.mine);
+r.get("/all", auth, allow("admin", "volunteer"), c.all);
+r.post("/", auth, c.create);
+r.get("/:id", auth, c.one);
+r.patch("/:id", auth, c.update);
+r.delete("/:id", auth, c.remove);
+r.patch("/:id/donate", auth, c.donate);
+r.patch("/:id/status", auth, c.setStatus);
+export default r;
