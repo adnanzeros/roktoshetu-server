@@ -1,0 +1,11 @@
+import { Router } from "express";
+import { auth, allow } from "../../middleware/auth.js";
+import * as c from "./user.controller.js";
+const r = Router();
+r.get("/search", c.search);
+r.get("/me", auth, c.me);
+r.patch("/me", auth, c.updateMe);
+r.get("/stats", auth, allow("admin", "volunteer"), c.stats);
+r.get("/", auth, allow("admin"), c.all);
+r.patch("/:id", auth, allow("admin"), c.manage);
+export default r;
